@@ -1,0 +1,12 @@
+{
+  "domain": "lark",
+  "name": "Lark (飛書)",
+  "codeowners": ["@calvinastroboy"],
+  "config_flow": true,
+  "documentation": "https://github.com/calvinastroboy/ha-lark-integration",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/calvinastroboy/ha-lark-integration/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

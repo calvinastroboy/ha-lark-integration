@@ -1,0 +1,154 @@
+# Example automations for Lark Integration
+
+# 1. Simple text notification when door opens
+automation:
+  - alias: "Notify on Door Open"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.front_door
+        to: "on"
+    action:
+      - action: notify.lark
+        data:
+          message: "🚪 Front door opened at {{ now().strftime('%H:%M:%S') }}"
+
+# 2. Send image from camera when motion detected
+  - alias: "Motion Detection with Image"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.motion_sensor
+        to: "on"
+    action:
+      - action: notify.lark
+        data:
+          title: "🎥 Motion Detected"
+          message: "Motion detected in {{ trigger.to_state.attributes.friendly_name }}"
+          data:
+            image_url: "http://192.168.1.100:8123/api/camera_proxy/camera.front_yard"
+
+# 3. Interactive card with buttons for doorbell
+  - alias: "Doorbell with Actions"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.doorbell
+        to: "on"
+    action:
+      - action: notify.lark
+        data:
+          title: "🔔 Someone at the Door"
+          message: "Doorbell pressed at {{ now().strftime('%H:%M:%S') }}"
+          data:
+            image_url: "http://192.168.1.100:8123/api/camera_proxy/camera.doorbell"
+            buttons:
+              - text: "Unlock Door"
+                action: lock.unlock
+                entity_id: lock.front_door
+              - text: "Turn on Light"
+                action: light.turn_on
+                entity_id: light.porch
+              - text: "Ignore"
+                action: dismiss
+
+# 4. Control lights from Lark message
+  - alias: "Control Lights from Lark"
+    trigger:
+      - platform: event
+        event_type: lark_command
+        event_data:
+          text: "開燈"
+    action:
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room
+      - action: notify.lark
+        data:
+          message: "✅ Living room light turned on"
+
+# 5. Turn off all lights from Lark
+  - alias: "Turn Off All Lights from Lark"
+    trigger:
+      - platform: event
+        event_type: lark_command
+        event_data:
+          text: "關燈"
+    action:
+      - action: light.turn_off
+        target:
+          entity_id: all
+      - action: notify.lark
+        data:
+          message: "✅ All lights turned off"
+
+# 6. Temperature alert
+  - alias: "High Temperature Alert"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.living_room_temperature
+        above: 30
+    action:
+      - action: notify.lark
+        data:
+          title: "🌡️ High Temperature Alert"
+          message: "Living room temperature is {{ states('sensor.living_room_temperature') }}°C"
+
+# 7. Daily weather report
+  - alias: "Daily Weather Report"
+    trigger:
+      - platform: time
+        at: "08:00:00"
+    action:
+      - action: notify.lark
+        data:
+          title: "☀️ Daily Weather Report"
+          message: |
+            Good morning! Here's today's weather:
+            Temperature: {{ states('sensor.outdoor_temperature') }}°C
+            Humidity: {{ states('sensor.outdoor_humidity') }}%
+            Condition: {{ states('weather.home') }}
+
+# 8. Button callback logging
+  - alias: "Log Button Clicks"
+    trigger:
+      - platform: event
+        event_type: lark_button_callback
+    action:
+      - action: logbook.log
+        data:
+          name: "Lark Button Click"
+          message: |
+            Action: {{ trigger.event.data.action }}
+            Entity: {{ trigger.event.data.entity_id }}
+            User: {{ trigger.event.data.sender_id.user_id }}
+
+# 9. Security system arm/disarm from Lark
+  - alias: "Arm Security from Lark"
+    trigger:
+      - platform: event
+        event_type: lark_command
+    condition:
+      - condition: or
+        conditions:
+          - condition: template
+            value_template: "{{ 'arm' in trigger.event.data.text.lower() }}"
+          - condition: template
+            value_template: "{{ '布防' in trigger.event.data.text }}"
+    action:
+      - action: alarm_control_panel.alarm_arm_away
+        target:
+          entity_id: alarm_control_panel.home
+      - action: notify.lark
+        data:
+          message: "🛡️ Security system armed"
+
+# 10. Send notification to specific chat
+  - alias: "Critical Alert to Admin Chat"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.water_leak
+        to: "on"
+    action:
+      - action: notify.lark
+        data:
+          title: "💧 CRITICAL: Water Leak Detected"
+          message: "Water leak detected in {{ trigger.to_state.attributes.friendly_name }}!"
+          target: "oc_admin_chat_id_here"

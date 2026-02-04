@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  release:
+    name: Prepare release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Validate JSON files
+        run: |
+          for file in custom_components/lark/*.json custom_components/lark/translations/*.json hacs.json; do
+            echo "Validating $file..."
+            python3 -c "import json; json.load(open('$file'))"
+          done
+
+      - name: Create release zip
+        run: |
+          cd custom_components
+          zip -r ../lark.zip lark/
+          cd ..
+
+      - name: Upload release asset
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: ./lark.zip
+          asset_name: lark.zip
+          asset_content_type: application/zip

@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "設定飛書整合",
+        "description": "輸入您在飛書開放平台建立的應用程式憑證。",
+        "data": {
+          "app_id": "應用程式 ID (App ID)",
+          "app_secret": "應用程式密鑰 (App Secret)",
+          "api_region": "區域"
+        }
+      },
+      "select_targets": {
+        "title": "選擇預設通知目標",
+        "description": "找到 {chat_count} 個群組。選擇預設接收通知的聊天室，也可以在每次通知時單獨指定。",
+        "data": {
+          "targets": "預設目標群組"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "應用程式 ID 或密鑰無效，請檢查您的憑證。",
+      "cannot_connect": "無法連接飛書 API，請檢查網路連線。",
+      "unknown": "發生未預期的錯誤。"
+    },
+    "abort": {
+      "already_configured": "此飛書應用程式已設定完成。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "飛書選項",
+        "description": "更新您的預設通知目標。",
+        "data": {
+          "targets": "預設目標群組"
+        }
+      }
+    }
+  }
+}

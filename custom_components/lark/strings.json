@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Lark Integration",
+        "description": "Enter your Lark app credentials from Lark Open Platform.",
+        "data": {
+          "app_id": "App ID",
+          "app_secret": "App Secret",
+          "api_region": "Region"
+        }
+      },
+      "select_targets": {
+        "title": "Select Default Notification Targets",
+        "description": "Found {chat_count} chat(s). Select which chats should receive notifications by default. You can override this per notification.",
+        "data": {
+          "targets": "Default target chats"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid App ID or App Secret. Please check your credentials.",
+      "cannot_connect": "Cannot connect to Lark API. Check your network.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Lark app is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lark Options",
+        "description": "Update your default notification targets.",
+        "data": {
+          "targets": "Default target chats"
+        }
+      }
+    }
+  }
+}

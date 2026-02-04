@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "设置飞书集成",
+        "description": "输入您在飞书开放平台创建的应用凭证。",
+        "data": {
+          "app_id": "应用 ID (App ID)",
+          "app_secret": "应用密钥 (App Secret)",
+          "api_region": "区域"
+        }
+      },
+      "select_targets": {
+        "title": "选择默认通知目标",
+        "description": "找到 {chat_count} 个群组。选择默认接收通知的聊天，也可以在每次通知时单独指定。",
+        "data": {
+          "targets": "默认目标群组"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "应用 ID 或密钥无效，请检查您的凭证。",
+      "cannot_connect": "无法连接飞书 API，请检查网络连接。",
+      "unknown": "发生未预期的错误。"
+    },
+    "abort": {
+      "already_configured": "此飞书应用已配置完成。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "飞书选项",
+        "description": "更新您的默认通知目标。",
+        "data": {
+          "targets": "默认目标群组"
+        }
+      }
+    }
+  }
+}
