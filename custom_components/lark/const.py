@@ -41,3 +41,12 @@ MSG_TYPE_INTERACTIVE = "interactive"
 # Target types
 TARGET_TYPE_USER = "open_id"
 TARGET_TYPE_CHAT = "chat_id"
+
+# Services
+SERVICE_SEND_MESSAGE = "send_message"
+ATTR_MESSAGE = "message"
+ATTR_TITLE = "title"
+ATTR_TARGET = "target"
+ATTR_TARGET_TYPE = "target_type"
+ATTR_IMAGE_URL = "image_url"
+ATTR_BUTTONS = "buttons"

@@ -1,2 +1,52 @@
-# Lark integration services
-# The notify service is automatically registered by the notify platform
+# Lark integration services.
+#
+# lark.send_message is provided in addition to the standard notify entity
+# service (notify.send_message) because the latter only accepts message/title
+# and cannot carry an explicit target, image or interactive card.
+send_message:
+  name: Send Lark message
+  description: Send a text, image or interactive card message to Lark/Feishu.
+  fields:
+    message:
+      name: Message
+      description: The message body.
+      required: true
+      example: Motion detected in the living room
+      selector:
+        text:
+    title:
+      name: Title
+      description: Optional title. When set, a rich text (post) message is used.
+      example: Security Alert
+      selector:
+        text:
+    target:
+      name: Target
+      description: >-
+        Chat ID(s) or open ID(s) to send to. Defaults to the targets configured
+        in the integration options.
+      example: oc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      selector:
+        text:
+          multiple: true
+    target_type:
+      name: Target type
+      description: Whether the targets are chat IDs (groups) or user open IDs (DMs).
+      default: chat_id
+      selector:
+        select:
+          options:
+            - chat_id
+            - open_id
+    image_url:
+      name: Image URL
+      description: Optional image URL to include in the message.
+      selector:
+        text:
+    buttons:
+      name: Buttons
+      description: >-
+        Optional list of action buttons for an interactive card. Each item may
+        contain text, action and entity_id.
+      selector:
+        object:
