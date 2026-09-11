@@ -4,6 +4,12 @@
 
 A Home Assistant custom integration that enables bidirectional communication with Lark/Feishu (飛書). Send notifications from Home Assistant to Lark and trigger automations from Lark messages.
 
+> **Compatibility:** Home Assistant 2024.11 or newer is required. On recent
+> Home Assistant versions the generic `notify.send_message` service only accepts
+> `message`/`title`, so rich notifications (images, interactive cards and
+> explicit targets) are sent through the `lark.send_message` service provided by
+> this integration.
+
 ## Features
 
 ✨ **HA → Lark Notifications**
@@ -73,14 +79,20 @@ Before setting up this integration, you need to create a Lark bot application:
 
 After setup, you need to configure the webhook URL in Lark:
 
-1. Get your webhook URL from the integration settings:
-   - Format: `https://your-ha-instance.com/api/webhook/<webhook_id>`
+1. Build your webhook URL as `https://your-ha-instance.com/api/webhook/<webhook_id>`.
+   The `<webhook_id>` is generated when the integration is set up and stored in
+   `.storage/core.config_entries` under the `lark` entry (key `webhook_id`).
 2. Go to your Lark app settings → **Event Subscriptions**
 3. Enter the webhook URL
 4. Lark will send a verification request
 5. Save the configuration
 
 **Note:** Your Home Assistant instance must be accessible from the internet for webhooks to work.
+This integration handles both the current event schema 2.0 (`im.message.receive_v1`,
+`card.action.trigger`) and the legacy v1 event format.
+
+If you only need **HA → Lark** notifications, you can skip this section entirely;
+the webhook is only required for **Lark → HA** commands.
 
 ## Usage
 
@@ -88,8 +100,13 @@ After setup, you need to configure the webhook URL in Lark:
 
 #### Simple Text Message
 
+Use the standard notify entity service for plain text. Targets default to the
+chats selected in the integration options:
+
 ```yaml
-action: notify.lark
+action: notify.send_message
+target:
+  entity_id: notify.lark
 data:
   message: "Motion detected in living room"
 ```
@@ -97,7 +114,9 @@ data:
 #### Message with Title
 
 ```yaml
-action: notify.lark
+action: notify.send_message
+target:
+  entity_id: notify.lark
 data:
   title: "Security Alert"
   message: "Front door opened at {{ now() }}"
@@ -105,32 +124,33 @@ data:
 
 #### Image Notification
 
+Rich content (images, interactive cards and explicit targets) uses the
+`lark.send_message` service:
+
 ```yaml
-action: notify.lark
+action: lark.send_message
 data:
   message: "🔔 Doorbell rang"
-  data:
-    image_url: "http://your-camera-ip/snapshot.jpg"
+  image_url: "http://your-camera-ip/snapshot.jpg"
 ```
 
 #### Interactive Card with Buttons
 
 ```yaml
-action: notify.lark
+action: lark.send_message
 data:
   title: "🔔 Someone at the door"
   message: "Detected at {{ now().strftime('%H:%M:%S') }}"
-  data:
-    image_url: "http://frigate.local:5000/api/doorbell/latest.jpg"
-    buttons:
-      - text: "Open Door"
-        action: switch.turn_on
-        entity_id: switch.door_lock
-      - text: "Turn on Light"
-        action: light.turn_on
-        entity_id: light.entrance
-      - text: "Ignore"
-        action: dismiss
+  image_url: "http://frigate.local:5000/api/doorbell/latest.jpg"
+  buttons:
+    - text: "Open Door"
+      action: switch.turn_on
+      entity_id: switch.door_lock
+    - text: "Turn on Light"
+      action: light.turn_on
+      entity_id: light.entrance
+    - text: "Ignore"
+      action: dismiss
 ```
 
 #### Specify Target
@@ -138,7 +158,7 @@ data:
 You can override the default target in each notification:
 
 ```yaml
-action: notify.lark
+action: lark.send_message
 data:
   message: "Test message"
   target: "oc_abc123xyz"  # Specific chat_id or open_id
@@ -160,7 +180,9 @@ automation:
       - action: light.turn_on
         target:
           entity_id: light.living_room
-      - action: notify.lark
+      - action: notify.send_message
+        target:
+          entity_id: notify.lark
         data:
           message: "✅ Living room light turned on"
 ```
@@ -189,7 +211,7 @@ automation:
 Send notifications to multiple chats:
 
 ```yaml
-action: notify.lark
+action: lark.send_message
 data:
   message: "System update completed"
   target:
@@ -202,11 +224,10 @@ data:
 Specify whether the target is a user or chat:
 
 ```yaml
-action: notify.lark
+action: lark.send_message
 data:
   message: "Direct message"
-  data:
-    target_type: "open_id"  # For direct messages to users
+  target_type: "open_id"  # For direct messages to users
   target: "ou_user123"
 ```
 
