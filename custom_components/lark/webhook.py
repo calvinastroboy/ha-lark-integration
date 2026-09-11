@@ -50,7 +50,23 @@ async def handle_webhook(
             challenge = data.get("challenge", "")
             return web.json_response({"challenge": challenge})
 
-        # Handle event callbacks
+        # Event schema 2.0 (current Lark/Feishu format). The event type lives in
+        # the header, e.g. "im.message.receive_v1" or "card.action.trigger".
+        if data.get("schema") == "2.0":
+            header = data.get("header", {})
+            event_type = header.get("event_type")
+            event = data.get("event", {})
+
+            if event_type == "im.message.receive_v1":
+                await _handle_message_event(hass, event)
+            elif event_type in ("card.action.trigger", "im.card.action.trigger"):
+                await _handle_card_action_event(hass, event)
+            else:
+                _LOGGER.debug("Unhandled v2 event type: %s", event_type)
+
+            return web.json_response({"code": 0, "msg": "success"})
+
+        # Legacy event schema v1 (kept for backward compatibility)
         if data.get("type") == "event_callback":
             event = data.get("event", {})
             event_type = event.get("type")
@@ -65,7 +81,7 @@ async def handle_webhook(
             return web.json_response({"success": True})
 
         # Unknown webhook type
-        _LOGGER.warning("Unknown webhook type: %s", data.get("type"))
+        _LOGGER.warning("Unknown webhook payload type: %s", data.get("type"))
         return web.json_response({"success": False}, status=400)
 
     except json.JSONDecodeError:
@@ -109,12 +125,14 @@ async def _handle_message_event(hass: HomeAssistant, event: dict[str, Any]) -> N
 async def _handle_card_action_event(hass: HomeAssistant, event: dict[str, Any]) -> None:
     """Handle interactive card button callback from Lark."""
     action = event.get("action", {})
-    value_str = action.get("value", "{}")
+    value = action.get("value", {})
 
-    try:
-        value = json.loads(value_str)
-    except json.JSONDecodeError:
-        value = {}
+    # The button value may be a JSON string (v1) or already a dict (v2)
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError:
+            value = {}
 
     # Extract action details
     action_type = value.get("action")

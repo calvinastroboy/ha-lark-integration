@@ -28,7 +28,9 @@ async def async_setup_entry(
     config_data = entry_data["config"]
     default_targets = config_data.get(CONF_TARGETS, [])
 
-    async_add_entities([LarkNotifyEntity(entry, api_client, default_targets)])
+    entity = LarkNotifyEntity(entry, api_client, default_targets)
+    entry_data["entity"] = entity
+    async_add_entities([entity])
 
 
 class LarkNotifyEntity(NotifyEntity):

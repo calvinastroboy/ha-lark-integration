@@ -133,15 +133,20 @@ class LarkConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         config_entry: config_entries.ConfigEntry,
     ) -> LarkOptionsFlowHandler:
         """Get the options flow."""
-        return LarkOptionsFlowHandler(config_entry)
+        return LarkOptionsFlowHandler()
 
 
 class LarkOptionsFlowHandler(config_entries.OptionsFlow):
     """Handle Lark options."""
 
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
+    def __init__(self) -> None:
+        """Initialize options flow.
+
+        ``config_entry`` is provided by the framework and must not be set here:
+        since Home Assistant 2024.11 ``OptionsFlow.config_entry`` is a read-only
+        property, so assigning it raises ``AttributeError`` and breaks the whole
+        options flow.
+        """
         self.available_chats: list[dict[str, Any]] = []
 
     async def async_step_init(
